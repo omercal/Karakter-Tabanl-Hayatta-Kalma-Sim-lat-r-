@@ -1,0 +1,159 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+// Global Degiskenler (Durum Yonetimi)
+int saglik = 100;
+int enerji = 100;
+int yemek = 0;
+int siginak = 0; // 0: Yok, 1: Var
+
+void menuGoster() {
+    printf("\n--- HAYATTA KALMA SIMULATORU ---\n");
+    printf("[A] Avlan (Enerji harca, yemek bul)\n");
+    printf("[S] Siginak Ara (Guvenli alan bul)\n");
+    printf("[E] Envanter (Durumunu gor)\n");
+    printf("[R] Dinlen (Saglik ve enerji kazan)\n");
+    printf("[F] Firtina (Tehlike simulasyonu - FOR dongusu)\n");
+    printf("[P] Patika Gecisi (Sifreli engel - DO-WHILE dongusu)\n");
+    printf("[X] Cikis\n");
+    printf("Seciminiz: ");
+}
+
+int main() {
+    char komut;
+    int rastgeleSayi;
+    srand(time(NULL)); // Rastgelelik icin tohum (seed) olusturma
+
+    // OYUN DONGUSU (DO-WHILE: En az bir kez calismasi gerektigi icin)
+    do {
+        menuGoster();
+        scanf(" %c", &komut); // Bosluk karakteri tampon problemini cozer
+
+        // Kucuk harf girilirse buyuge cevir
+        if(komut >= 'a' && komut <= 'z') {
+            komut = komut - 32;
+        }
+
+        // KOMUT SISTEMI (SWITCH-CASE)
+        switch (komut) {
+            case 'A': // AVLANMA
+                // Mantiksal Operatored (&&): Enerji yeterli mi VE saglik kritik degil mi?
+                if (enerji >= 20 && saglik > 10) {
+                    enerji -= 20; // Aritmetik Operator
+                    rastgeleSayi = rand() % 100;
+
+                    // Mantiksal Operator (||): Sans yuksekse VEYA siginak varsa avlanma kolaylasir
+                    if (rastgeleSayi > 40 || siginak == 1) {
+                        yemek++;
+                        printf("\n[BASARILI] Bir tavsan avladiniz! Yemek sayisi: %d\n", yemek);
+                    } else {
+                        saglik -= 10;
+                        printf("\n[BASARISIZ] Avlanirken yaralandiniz! (-10 Saglik)\n");
+                    }
+                } else {
+                    printf("\n[UYARI] Avlanmak icin cok yorgun veya yaralisiniz!\n");
+                }
+                break;
+
+            case 'S': // SIGINAK ARAMA
+                if (siginak == 1) {
+                    printf("\n[BILGI] Zaten bir siginaginiz var.\n");
+                } else {
+                    enerji -= 10;
+                    // IF-ELSE yapisi ile olasilik kontrolu
+                    if ((rand() % 100) > 60) {
+                        siginak = 1;
+                        printf("\n[BASARILI] Guvenli bir magara buldunuz!\n");
+                    } else {
+                        printf("\n[BASARISIZ] Siginak bulamadiniz, aramaya devam...\n");
+                    }
+                }
+                break;
+
+            case 'E': // ENVANTER
+                printf("\n--- DURUM RAPORU ---\n");
+                printf("Saglik : %d\n", saglik);
+                printf("Enerji : %d\n", enerji);
+                printf("Yemek  : %d\n", yemek);
+                printf("Siginak: %s\n", siginak ? "VAR" : "YOK");
+                break;
+
+            case 'R': // DINLENME
+                if (siginak == 1) {
+                    enerji += 30;
+                    saglik += 20;
+                    printf("\n[DINLENME] Siginakta guzelce uyudunuz. (+30 Enerji, +20 Saglik)\n");
+                } else {
+                    enerji += 15;
+                    saglik += 5;
+                    printf("\n[DINLENME] Disarida dinlendiniz. (+15 Enerji, +5 Saglik)\n");
+                }
+                // Sinir kontrolu (Aritmetik)
+                if(enerji > 100) enerji = 100;
+                if(saglik > 100) saglik = 100;
+                
+                // Yemek yeme kontrolu
+                if(yemek > 0 && saglik < 100) {
+                    char ye;
+                    printf("Yemek yemek ister misiniz? (E/H): ");
+                    scanf(" %c", &ye);
+                    if(ye == 'E' || ye == 'e') {
+                        yemek--;
+                        saglik += 15;
+                        if(saglik > 100) saglik = 100;
+                        printf("Yemek yediniz. Saglik artti.\n");
+                    }
+                }
+                break;
+
+            case 'F': // TEHLIKE SIMULASYONU (FOR DONGUSU)
+                printf("\n[TEHLIKE] Firtina basladi! Dayanmaya calis...\n");
+                int i;
+                // Belirli sayida (5) tehlike dalgasi icin FOR dongusu
+                for (i = 1; i <= 5; i++) {
+                    int hasar = rand() % 10;
+                    saglik -= hasar;
+                    printf("Dalga %d: %d hasar aldiniz.\n", i, hasar);
+                    if (saglik <= 0) break; // Olduyse donguden cik
+                }
+                if (saglik <= 0) printf("\n[OLUM] Firtinada hayatini kaybettin...\n");
+                else printf("\n[SONUC] Firtina dindi. Hayattasin.\n");
+                break;
+
+            case 'P': // SIFRELI GECIS (DO-WHILE DONGUSU)
+                printf("\n[GIZEM] Kilitli bir sandik buldun. Sifreyi cozmelisin (1-5 arasi sayi).\n");
+                int tahmin;
+                int sifre = 3; // Ornek sabit sifre
+                // Kosul saglanana kadar (dogru bilinene kadar) donen DO-WHILE
+                do {
+                    printf("Sifre Tahmininiz: ");
+                    scanf("%d", &tahmin);
+                    if (tahmin != sifre) {
+                        printf("Yanlis! Tekrar dene.\n");
+                        enerji -= 5; // Ceza
+                    }
+                } while (tahmin != sifre && enerji > 0);
+                
+                if(enerji > 0) printf("\n[BASARILI] Kilidi actin! (Bonus: +2 Yemek)\n");
+                yemek += 2;
+                break;
+
+            case 'X': // CIKIS
+                printf("\nSimulasyondan cikiliyor...\n");
+                break;
+
+            default:
+                printf("\n[HATA] Gecersiz komut! Lutfen listeden secin.\n");
+        }
+
+        // Oyun Bitis Kontrolu
+        if (saglik <= 0) {
+            printf("\n--- OYUN BITTI (OLDUNUZ) ---\n");
+            komut = 'X'; // Donguyu kirmak icin
+        }
+
+    } while (komut != 'X'); // 'X' girilmedigi surece donmeye devam et
+
+    return 0;
+}
